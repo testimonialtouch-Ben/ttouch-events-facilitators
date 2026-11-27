@@ -44,17 +44,27 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove(
 
 (function(){
   const box=document.getElementById("hero-slider"); if(!box) return;
-  const slides=[...box.querySelectorAll(".slide")], dots=[...box.querySelectorAll(".dot-btn")];
-  let i=0, timer=null;
+  const list=(window.TTOUCH_PHOTOS||[]).slice();
+  if(!list.length) return;
+  for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]];}
+  box.innerHTML="";
+  const a=document.createElement("img"),b=document.createElement("img");
+  [a,b].forEach(im=>{im.className="slide";im.alt="T.touch event photo";box.appendChild(im);});
+  let pos=0,cur=a,timer=null;
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function show(n){i=(n+slides.length)%slides.length;slides.forEach((s,k)=>s.classList.toggle("active",k===i));dots.forEach((d,k)=>d.classList.toggle("active",k===i));}
-  function start(){if(reduce||timer)return;timer=setInterval(()=>show(i+1),4500);}
+  const src=n=>"assets/gallery/"+list[((n%list.length)+list.length)%list.length];
+  a.src=src(0);a.classList.add("active");b.src=src(1);
+  function show(n){
+    pos=n;const nxt=cur===a?b:a;
+    const go=()=>{nxt.classList.add("active");cur.classList.remove("active");cur=nxt;(cur===a?b:a).src=src(pos+1);};
+    if(nxt.src.indexOf(list[((pos%list.length)+list.length)%list.length])===-1){nxt.onload=go;nxt.src=src(pos);}else go();
+  }
+  function start(){if(reduce||timer)return;timer=setInterval(()=>show(pos+1),4000);}
   function stop(){clearInterval(timer);timer=null;}
-  dots.forEach((d,k)=>d.addEventListener("click",()=>{show(k);stop();start();}));
   box.addEventListener("mouseenter",stop);box.addEventListener("mouseleave",start);
   let x0=null;
   box.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
-  box.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){show(i+(dx<0?1:-1));stop();start();}x0=null;});
+  box.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){show(pos+(dx<0?1:-1));stop();start();}x0=null;});
   document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
   start();
 })();
