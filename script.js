@@ -70,3 +70,28 @@ document.querySelectorAll(".fb-card").forEach(card=>{
     frame.innerHTML=""; frame.appendChild(f);
   });
 });
+
+// Gallery filter tabs + show more
+(function(){
+  var grid=document.querySelector('.gallery-grid'); if(!grid) return;
+  var figs=[].slice.call(grid.querySelectorAll('figure'));
+  var tabs=[].slice.call(document.querySelectorAll('.gtab'));
+  var more=document.getElementById('gallery-more'), wrap=document.querySelector('.gallery-more');
+  var filter='all', limit=9999, STEP=12;
+  function render(){
+    var shown=0,total=0;
+    figs.forEach(function(f){
+      var ok=filter==='all'||f.dataset.cat===filter;
+      if(ok) total++;
+      var vis=ok&&shown<limit; if(vis) shown++;
+      f.hidden=!vis;
+    });
+    wrap.hidden=shown>=total;
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('active')}); t.classList.add('active');
+    filter=t.dataset.filter; limit=9999; render();
+  })});
+  more.addEventListener('click',function(){limit+=STEP;render()});
+  render();
+})();
